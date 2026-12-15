@@ -20,6 +20,7 @@ function getNavHref(id: NavItemId): string {
   if (id === "students") return "/students";
   if (id === "rooms") return "/rooms";
   if (id === "wifi-accounts") return "/wifi-accounts";
+  if (id === "access-points") return "/access-points";
   return `/?section=${id}`;
 }
 
