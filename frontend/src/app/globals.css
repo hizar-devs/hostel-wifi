@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+:root {
+  --background: #060d1b;
+  --foreground: #e2e8f0;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Prevent underlying page scroll while a modal <dialog> is open */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Native top-layer mobile navigation drawer */
+.drawer-dialog {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  inset-block: 0;
+  inset-inline-start: 0;
+}
+
+.drawer-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+/* Centered modal dialog backdrop for forms and confirmations */
+.modal-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(34rem, calc(100dvw - 2rem));
+  width: 100%;
+  max-height: calc(100dvh - 2rem);
+  overflow: visible;
+}
+
+.modal-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+/* Responsive Students table using container query */
+.students-table-container {
+  container-type: inline-size;
+}
+
+@container (width < 760px) {
+  .students-table,
+  .students-table thead,
+  .students-table tbody,
+  .students-table tr,
+  .students-table th,
+  .students-table td {
+    display: block;
+  }
+
+  .students-table thead {
+    display: none;
+  }
+
+  .students-table tbody tr {
+    margin-block-end: 0.875rem;
+    border: 1px solid rgb(30 41 59 / 0.9);
+    border-radius: 0.875rem;
+    background: rgb(15 23 42 / 0.65);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .students-table tbody th,
+  .students-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid rgb(30 41 59 / 0.6);
+    padding: 0.55rem 0.25rem;
+    text-align: right;
+  }
+
+  .students-table tbody td:last-child {
+    border-bottom: 0;
+    padding-top: 0.7rem;
+  }
+
+  .students-table tbody th::before,
+  .students-table tbody td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgb(148 163 184);
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
