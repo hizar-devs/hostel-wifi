@@ -19,6 +19,8 @@ function isPreviewSection(value: string | null): value is NavItemId {
     value !== null &&
     value !== "dashboard" &&
     value !== "students" &&
+    value !== "rooms" &&
+    value !== "wifi-accounts" &&
     NAV_ITEMS.some((item) => item.id === value)
   );
 }

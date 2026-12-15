@@ -18,6 +18,8 @@ interface SidebarProps {
 function getNavHref(id: NavItemId): string {
   if (id === "dashboard") return "/";
   if (id === "students") return "/students";
+  if (id === "rooms") return "/rooms";
+  if (id === "wifi-accounts") return "/wifi-accounts";
   return `/?section=${id}`;
 }
 
