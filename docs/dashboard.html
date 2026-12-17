@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hostel Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        if (!sessionStorage.getItem("admin")) {
+            location.replace("index.html");
+        }
+    </script>
+</head>
+<body>
+
+    <header>
+        <h1>Welcome to Hostel Wi-Fi Dashboard</h1>
+        <a href="index.html" id="logout">Logout</a>
+    </header>
+
+    <h2>Admin Panel</h2>
+    <p>You have successfully logged in!</p>
+
+    <section class="card" id="rooms"></section>
+    <section class="card" id="students"></section>
+    <section class="card" id="devices"></section>
+
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        function escapeHtml(value) {
+            const div = document.createElement("div");
+            div.textContent = value == null ? "" : String(value);
+            return div.innerHTML;
+        }
+
+        function renderTable(id, title, items, headers, row) {
+            const section = document.getElementById(id);
+            let html = "<h3>" + title + " (" + items.length + ")</h3>";
+            if (items.length === 0) {
+                html += '<p class="empty">No ' + title.toLowerCase() + " yet.</p>";
+            } else {
+                html += "<table><tr>" + headers.map(h => "<th>" + h + "</th>").join("") + "</tr>";
+                html += items.map(row).join("") + "</table>";
+            }
+            section.innerHTML = html;
+        }
+
+        const rooms = HOSTEL_DATA.rooms;
+        const roomsSection = document.getElementById("rooms");
+        roomsSection.innerHTML = "<h3>Rooms (" + rooms.length + ")</h3>" + (rooms.length
+            ? "<ul>" + rooms.map(r => "<li>" + escapeHtml(r) + "</li>").join("") + "</ul>"
+            : '<p class="empty">No rooms yet.</p>');
+
+        renderTable("students", "Students", HOSTEL_DATA.students, ["Name", "Room", "Username"], s =>
+            "<tr><td>" + escapeHtml(s.name) + "</td><td>" + escapeHtml(s.room_number) +
+            "</td><td>" + escapeHtml(s.username) + "</td></tr>");
+
+        renderTable("devices", "Devices", HOSTEL_DATA.devices, ["Device", "Room", "Status"], d =>
+            "<tr><td>" + escapeHtml(d.device_name) + "</td><td>" + escapeHtml(d.room_number) +
+            '</td><td class="status ' + escapeHtml(String(d.status).toLowerCase()) + '">' +
+            escapeHtml(d.status) + "</td></tr>");
+
+        document.getElementById("logout").addEventListener("click", function () {
+            sessionStorage.removeItem("admin");
+        });
+    </script>
+</body>
+</html>

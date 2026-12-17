@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hostel Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Welcome to Hostel Wi-Fi Dashboard</h1>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </header>
+
+    <h2>Admin Panel</h2>
+    <p>You have successfully logged in!</p>
+
+    <section class="card">
+        <h3>Rooms ({{ rooms|length }})</h3>
+        {% if rooms %}
+            <ul>
+                {% for room in rooms %}<li>{{ room.room_number }}</li>{% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No rooms yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h3>Students ({{ students|length }})</h3>
+        {% if students %}
+            <table>
+                <tr><th>Name</th><th>Room</th><th>Username</th></tr>
+                {% for s in students %}
+                    <tr><td>{{ s.name }}</td><td>{{ s.room_number }}</td><td>{{ s.username }}</td></tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="empty">No students yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h3>Devices ({{ devices|length }})</h3>
+        {% if devices %}
+            <table>
+                <tr><th>Device</th><th>Room</th><th>Status</th></tr>
+                {% for d in devices %}
+                    <tr>
+                        <td>{{ d.device_name }}</td>
+                        <td>{{ d.room_number }}</td>
+                        <td class="status {{ d.status|lower }}">{{ d.status }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="empty">No devices yet.</p>
+        {% endif %}
+    </section>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
