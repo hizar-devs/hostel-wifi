@@ -26,7 +26,10 @@ def create_app(config_name: str | None = None) -> Flask:
     configure_logging(app)
 
     db.init_app(app)
-    migrate.init_app(app, db)
+    # Register every model so Flask-Migrate can see all tables.
+    from app import models as _models  # noqa: F401
+
+    migrate.init_app(app, db, compare_type=True)
 
     # Only the configured frontend origin (Next.js dev server) may call /api/*
     # from a browser. Normal traffic arrives same-origin via the Next.js rewrite.

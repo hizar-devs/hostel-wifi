@@ -47,6 +47,24 @@ def engine_options_for(url: str) -> dict:
     return options
 
 
+def test_database_url() -> str:
+    """Database for automated tests: TEST_DATABASE_URL, else in-memory SQLite.
+
+    Tests delete all data, so a PostgreSQL test database must have "test" in
+    its name and must differ from DATABASE_URL.
+    """
+    url = normalize_database_url(env_str("TEST_DATABASE_URL"))
+    if not url:
+        return "sqlite://"
+    if url.startswith("postgresql"):
+        database_name = url.rsplit("/", 1)[-1].split("?", 1)[0]
+        if "test" not in database_name.lower():
+            raise RuntimeError("TEST_DATABASE_URL must point to a database with 'test' in its name.")
+        if url == normalize_database_url(env_str("DATABASE_URL")):
+            raise RuntimeError("TEST_DATABASE_URL must not be the same as DATABASE_URL.")
+    return url
+
+
 class BaseConfig:
     APP_ENV = "base"
     DEBUG = False
@@ -115,9 +133,9 @@ class TestingConfig(BaseConfig):
 
     def __init__(self) -> None:
         super().__init__()
-        # Tests never use real secrets or the real database from .env.
+        # Tests never use real secrets or the main database.
         self.SECRET_KEY = "testing-only-not-a-secret"
-        self.SQLALCHEMY_DATABASE_URI = "sqlite://"
+        self.SQLALCHEMY_DATABASE_URI = test_database_url()
         self.DATABASE_CONFIGURED = True
         self.LOG_LEVEL = "WARNING"
         self.finalize()
