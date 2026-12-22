@@ -59,11 +59,12 @@ export function StudentsPage() {
         searchHint: "Search by name, ID or email",
         statusOptions: ["Active", "Inactive"],
         columns: [
-          { header: "Student ID", render: (r) => <span className="font-mono text-xs">{s(r.id)}</span> },
+          { header: "Student ID", render: (r) => <span className="whitespace-nowrap font-mono text-xs">{s(r.id)}</span> },
           { header: "Name", render: (r) => <div><p className="font-medium text-white">{s(r.fullName)}</p><p className="text-xs text-slate-400">{s(r.email)}</p></div> },
-          { header: "Room", render: (r) => s(r.roomNumber) || "—" },
-          { header: "Phone", render: (r) => s(r.phone) },
+          { header: "Room", render: (r) => <span className="whitespace-nowrap">{s(r.roomNumber) || "—"}</span> },
+          { header: "Phone", render: (r) => <span className="whitespace-nowrap">{s(r.phone)}</span> },
           { header: "Wi-Fi", render: (r) => <Badge value={s(r.wifiStatus)} /> },
+          { header: "Account", render: (r) => <Badge value={r.isActive === false ? "Inactive" : "Active"} /> },
           { header: "Portal", render: (r) => <Badge value={r.hasPortalLogin ? "Enabled" : "No login"} tone={r.hasPortalLogin ? "green" : "slate"} /> },
         ],
         fields: [
@@ -73,6 +74,7 @@ export function StudentsPage() {
           { name: "phone", label: "Phone number", required: true, placeholder: "+92 300 1234567" },
           { name: "roomNumber", label: "Room number", required: true, hint: "The room must already exist (see Rooms)." },
           { name: "wifiStatus", label: "Wi-Fi status", type: "select", options: ["Active", "Inactive"] },
+          { name: "isActive", label: "Hostel account", type: "select", options: ["Active", "Inactive"], booleanLabels: ["Active", "Inactive"], hint: "Inactive students cannot sign in to the portal; their records are kept." },
         ],
         extraActions: (row, _reload, notify) => <SetPasswordButton studentId={s(row.id)} name={s(row.fullName)} onDone={notify} />,
       }}

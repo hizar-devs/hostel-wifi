@@ -42,7 +42,7 @@ function defaultPayload(fields: FieldDef[], values: Record<string, string>, edit
       if (editing) body[field.name] = value; // lets users clear optional fields
       continue;
     }
-    body[field.name] = field.type === "number" ? Number(value) : value;
+    body[field.name] = field.booleanLabels ? value === field.booleanLabels[0] : field.type === "number" ? Number(value) : value;
   }
   return body;
 }
@@ -81,7 +81,12 @@ export function CrudPage<T extends Row>({ config }: { config: CrudConfig<T> }) {
   }
 
   function openEdit(row: T) {
-    const base = Object.fromEntries(config.fields.map((f) => [f.name, String(row[f.name] ?? "")]));
+    const base = Object.fromEntries(
+      config.fields.map((f) => [
+        f.name,
+        f.booleanLabels ? (row[f.name] ? f.booleanLabels[0] : f.booleanLabels[1]) : String(row[f.name] ?? ""),
+      ])
+    );
     setValues({ ...base, ...(config.toForm ? config.toForm(row) : {}) });
     setFieldErrors({});
     setFormError(null);

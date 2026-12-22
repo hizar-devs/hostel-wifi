@@ -25,6 +25,7 @@ def student_json(student: Student) -> dict:
         "wifiStatus": student.wifi_status,
         "hasWifiAccount": student.wifi_account is not None,
         "hasPortalLogin": student.password_hash is not None,
+        "isActive": student.is_active,
     }
 
 

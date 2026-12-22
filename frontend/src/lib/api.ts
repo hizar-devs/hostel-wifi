@@ -63,6 +63,8 @@ export async function api<T = unknown>(path: string, options: Options = {}): Pro
 
   if (!response.ok) {
     if (response.status === 401 && !options.quiet && typeof window !== "undefined") {
+      // Hard redirect on purpose: drops all in-memory state when the session has ended.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/login";
     }
     throw new ApiError(

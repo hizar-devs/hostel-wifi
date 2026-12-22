@@ -148,3 +148,40 @@ def test_room_history_follows_moves_and_protects_finances(app, world, db):
     admin.post(f"{API}/payments", json={"studentId": "HN-1", "billingMonth": "2026-12-01", "amountDue": 100, "dueDate": NEXT_WEEK})
     blocked = admin.delete(f"{API}/students/HN-1")
     assert blocked.status_code == 409 and "fee records" in blocked.get_json()["error"]["message"]
+
+
+def test_inactive_student_cannot_sign_in_and_is_signed_out_at_once(app, world):
+    admin, student = world
+    assert student.get(f"{API}/me").status_code == 200
+    assert admin.patch(f"{API}/students/HN-1", json={"isActive": False}).status_code == 200
+    assert student.get(f"{API}/me").status_code == 401          # existing session ended
+    assert sign_in(make_client(app), "HN-1", STUDENT_PASSWORD).status_code == 401
+    admin.patch(f"{API}/students/HN-1", json={"isActive": True})
+    assert sign_in(make_client(app), "HN-1", STUDENT_PASSWORD).status_code == 200
+
+
+def test_deactivated_warden_session_ends_immediately(app, client):
+    from tests.conftest import ADMIN_PASSWORD
+    client.post(f"{API}/admins", json={"id": "warden9", "fullName": "Warden Nine", "role": "staff", "password": "warden-password-9"})
+    warden = make_client(app)
+    sign_in(warden, "warden9", "warden-password-9")
+    assert warden.get(f"{API}/students").status_code == 200
+    client.patch(f"{API}/admins/warden9", json={"isActive": False})
+    assert warden.get(f"{API}/students").status_code == 401
+
+
+def test_usage_is_honest_when_empty_and_labels_sources(world):
+    admin, _ = world
+    empty = admin.get(f"{API}/usage/summary").get_json()["data"]
+    assert empty["hasData"] is False and "No usage data" in empty["message"]
+    admin.post(f"{API}/wifi-accounts", json={"studentId": "HN-1", "username": "amina", "password": "wifi-pass-123",
+                                             "status": "Active", "expiryDate": "2099-01-01"})
+    body = {"accountId": "WIFI-001", "periodStart": "2026-12-20T00:00:00Z", "periodEnd": "2026-12-20T01:00:00Z",
+            "downloadBytes": 5000, "uploadBytes": 1000, "source": "simulated"}
+    assert admin.post(f"{API}/usage", json=body).status_code == 201
+    bad = admin.post(f"{API}/usage", json={**body, "periodEnd": "2026-12-19T00:00:00Z"})
+    assert bad.status_code == 422
+    assert admin.post(f"{API}/usage", json={**body, "downloadBytes": -1}).status_code == 422
+    data = admin.get(f"{API}/usage/summary?days=365").get_json()["data"]
+    assert data["hasData"] and data["sources"][0]["simulated"] is True
+    assert data["topUsers"][0]["totalBytes"] == 6000

@@ -51,6 +51,7 @@ def _read_payload(partial: bool) -> tuple[Payload, dict]:
         "wifi_status": payload.choice("wifiStatus", "Wi-Fi status", STUDENT_WIFI_STATUSES,
                                       required=False),
     }
+    values["is_active"] = payload.boolean("isActive", "Account active", required=False)
     if values["phone"] and not valid_phone(values["phone"]):
         payload.add_error("phone", "Enter a valid phone number (7 to 15 digits).")
     return payload, values
@@ -111,6 +112,7 @@ def create_student():
     student = Student(
         student_code=values["code"], full_name=values["full_name"], email=values["email"],
         phone=values["phone"], room=room, wifi_status=values["wifi_status"] or "Inactive",
+        is_active=values["is_active"] is not False,
     )
     db.session.add(student)
     db.session.flush()
@@ -141,6 +143,9 @@ def update_student(code: str):
         if values[field] is not MISSING:
             setattr(student, attr, values[field])
             changes[attr] = values[field] if attr != "email" else "updated"
+    if values["is_active"] not in (MISSING, None) and values["is_active"] != student.is_active:
+        student.is_active = values["is_active"]
+        changes["isActive"] = values["is_active"]
     if values["wifi_status"] and values["wifi_status"] != student.wifi_status:
         sync_account_from_student(student, values["wifi_status"])
         student.wifi_status = values["wifi_status"]

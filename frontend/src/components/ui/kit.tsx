@@ -18,7 +18,7 @@ export function Button({
     <button
       type="button"
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed ${BUTTON_STYLES[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed ${BUTTON_STYLES[variant]} ${className}`}
     />
   );
 }
@@ -163,6 +163,8 @@ export interface FieldDef {
   /** Hide when creating. */
   editOnly?: boolean;
   placeholder?: string;
+  /** For a yes/no select: [label for true, label for false]. Sent to the API as a boolean. */
+  booleanLabels?: [string, string];
 }
 
 const INPUT = "w-full rounded-lg border border-slate-700 bg-[#060d1b] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";

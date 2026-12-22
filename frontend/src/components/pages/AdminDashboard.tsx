@@ -14,6 +14,17 @@ interface Summary {
   network: { message: string };
 }
 
+interface Usage {
+  hasData: boolean;
+  message: string | null;
+  sources: { source: string; downloadBytes: number; uploadBytes: number; simulated: boolean }[];
+  topUsers: { username: string; name: string; totalBytes: number }[];
+}
+
+function gb(bytes: number) {
+  return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+}
+
 function Stat({ label, value, hint, href }: { label: string; value: string | number; hint?: string; href?: string }) {
   const body = (
     <div className="rounded-2xl border border-slate-800/90 bg-[#0b1528]/90 p-5 transition-colors hover:border-slate-700">
@@ -43,6 +54,7 @@ function Bars({ items, label }: { items: { name: string; value: number; color: s
 
 export function AdminDashboard() {
   const { data, loading, error, reload } = useApi<Summary>("/dashboard/summary");
+  const usage = useApi<Usage>("/usage/summary?days=30");
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (loading || !data) return <Loading label="Loading dashboard…" />;
   const monthName = new Date(data.fees.month).toLocaleDateString(undefined, { month: "long", year: "numeric" });
@@ -89,9 +101,23 @@ export function AdminDashboard() {
         </Card>
       </div>
 
-      <Card title="Internet usage">
-        <p className="text-sm text-slate-300">{data.network.message}</p>
-        <p className="mt-1 text-xs text-slate-500">Access points registered: {data.accessPoints.total} ({data.accessPoints.online} marked online — set by hand, not measured).</p>
+      <Card title="Internet usage · last 30 days">
+        {usage.data?.hasData ? (
+          <div className="space-y-3 text-sm text-slate-300">
+            {usage.data.sources.map((src) => (
+              <p key={src.source}>
+                Download {gb(src.downloadBytes)} · Upload {gb(src.uploadBytes)}{" "}
+                <span className="text-xs text-slate-500">(source: {src.simulated ? "simulated demo data" : src.source})</span>
+              </p>
+            ))}
+            <ul className="text-xs text-slate-400">
+              {usage.data.topUsers.map((u) => <li key={u.username}>{u.name} (@{u.username}) — {gb(u.totalBytes)}</li>)}
+            </ul>
+          </div>
+        ) : (
+          <p className="text-sm text-slate-300">{usage.data?.message ?? data.network.message}</p>
+        )}
+        <p className="mt-2 text-xs text-slate-500">Access points registered: {data.accessPoints.total} ({data.accessPoints.online} marked online — set by hand, not measured).</p>
       </Card>
     </div>
   );

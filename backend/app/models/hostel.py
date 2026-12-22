@@ -1,6 +1,6 @@
 """Floors, rooms and students."""
 
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, String
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.extensions import db
@@ -69,6 +69,8 @@ class Student(TimestampMixin, db.Model):
         ForeignKey("rooms.id", ondelete="RESTRICT"), index=True
     )
     wifi_status: Mapped[str] = mapped_column(String(16), nullable=False, default="Inactive")
+    # Inactive students (e.g. left the hostel) cannot sign in; their records are kept.
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
     # For the student portal login (authentication phase). Hash only.
     password_hash: Mapped[str | None] = mapped_column(String(255))
 

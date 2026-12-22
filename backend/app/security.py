@@ -13,7 +13,7 @@ import secrets
 import time
 from dataclasses import dataclass
 
-from flask import Flask, g, request, session
+from flask import Flask, current_app, g, request, session
 
 from app.errors import ApiError
 
@@ -103,6 +103,14 @@ def guard() -> None:
     if user is None:
         raise ApiError("Please sign in to continue.", 401)
 
+    from app.extensions import db
+    from app.models import AdminUser, Student
+
+    account = db.session.get(Student if user.role == "student" else AdminUser, user.id)
+    if account is None or not account.is_active:
+        session.clear()  # Deactivated or removed since sign-in: end the session at once.
+        raise ApiError("Your account is no longer active. Please contact the hostel office.", 401)
+
     blueprint = endpoint.rsplit(".", 1)[0]
     if blueprint in ANY_SIGNED_IN_BLUEPRINTS:
         pass
@@ -127,6 +135,8 @@ def add_security_headers(response):
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+    if current_app.config.get("APP_ENV") == "production":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     if request.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     return response

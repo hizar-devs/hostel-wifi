@@ -12,17 +12,31 @@ private portal for their own room, fees and complaints.
 
 ---
 
+## Screenshots
+
+Taken from a local run with **fake demo data** (`flask seed-demo`).
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Students](docs/screenshots/students.png) |
+| **Dashboard** — live figures from the database | **Students** — search, filter, portal login |
+| ![Complaint](docs/screenshots/complaint-detail.png) | ![Fees](docs/screenshots/payments.png) |
+| **Complaint** — status, priority, reply, full history | **Fees & payments** — record payments, overdue tracking |
+| ![Student portal](docs/screenshots/portal.png) | ![Mobile](docs/screenshots/mobile-dashboard.png) |
+| **Student portal** — own room, Wi-Fi, fees, notices | **Mobile layout** |
+
 ## What it does
 
 | Area | Admin / staff | Student |
 |---|---|---|
 | Dashboard | Live totals from the database: students, rooms, beds, active Wi-Fi accounts, pending complaints, monthly fees collected vs outstanding | Own room, outstanding fees, open complaints |
-| Students & rooms | Register students, assign rooms (capacity enforced), full room-allocation history | — |
-| Wi-Fi | Create/suspend accounts with expiry, register access points | See own Wi-Fi account and expiry |
+| Students & rooms | Register students, activate/deactivate accounts, 1–12-seater rooms (capacity enforced), full room-allocation history | — |
+| Wi-Fi | Create/suspend accounts with expiry, register access points, usage statistics (when a router reports them) | See own Wi-Fi account and expiry |
 | Complaints | Priority, status, assignee, comments, complete history; the student is notified on every update | Submit complaints, follow the history, reply |
 | Fees | Generate monthly fees, record payments (method + receipt number only — **no card data**), overdue detection, reminders | See own fees and balance |
 | Announcements | Publish / hide notices; every student is notified | Read notices |
 | Accounts | Administrators create and deactivate warden/admin accounts and reset passwords; everyone can change their own password | Change own password |
+| Settings | Hostel name, support contact, default Wi-Fi validity (admins only) | — |
 | Audit log | Who signed in, changed or paid what (admins only) | — |
 
 ## Architecture
@@ -80,7 +94,7 @@ students). Then sign in as `demo-admin` or student `HN-2026-001`, password `demo
 ## Tests
 
 ```bash
-cd backend && python -m pytest -q      # 113 tests: auth, roles, CSRF, lockout, workflows, DB constraints
+cd backend && python -m pytest -q      # 116 tests: auth, roles, CSRF, lockout, workflows, DB constraints
 cd frontend && npx tsc --noEmit && npm run build
 ```
 

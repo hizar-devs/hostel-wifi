@@ -38,7 +38,7 @@ def _find_account(username: str):
         select(Student).where((Student.student_code == username.upper()) | (Student.email == username.lower()))
     )
     if student is not None:
-        return "student", student, student.password_hash is not None
+        return "student", student, student.password_hash is not None and student.is_active
     return None, None, False
 
 
@@ -85,7 +85,7 @@ def session_status():
         return ok({"user": None})
     model = Student if current.role == "student" else AdminUser
     user = db.session.get(model, current.id)
-    if user is None or (current.role != "student" and not user.is_active):
+    if user is None or not user.is_active:
         from flask import session
         session.clear()
         return ok({"user": None})

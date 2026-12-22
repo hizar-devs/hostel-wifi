@@ -24,6 +24,7 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/announcements", label: "Announcements" },
   { href: "/notifications", label: "Notifications" },
   { href: "/wardens", label: "Wardens & admins", adminOnly: true },
+  { href: "/settings", label: "Settings", adminOnly: true },
   { href: "/audit-log", label: "Audit log", adminOnly: true },
   { href: "/account", label: "My account" },
 ];
