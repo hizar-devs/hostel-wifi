@@ -1,0 +1,75 @@
+// Browser-side API client. All calls go to /api/v1/* on the same origin (proxied to Flask),
+// so the session cookie is HttpOnly and never readable from JavaScript.
+
+export class ApiError extends Error {
+  status: number;
+  fields: Record<string, string>;
+
+  constructor(message: string, status: number, fields: Record<string, string> = {}) {
+    super(message);
+    this.status = status;
+    this.fields = fields;
+  }
+}
+
+export interface ApiResult<T> {
+  data: T;
+  meta?: { total?: number };
+  message?: string;
+}
+
+// CSRF token issued at sign-in; sent on every change request.
+let csrfToken: string | null = null;
+export function setCsrfToken(token: string | null) {
+  csrfToken = token;
+}
+
+interface Options {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  /** Do not redirect to /login on 401 (used for login and session checks). */
+  quiet?: boolean;
+}
+
+export async function api<T = unknown>(path: string, options: Options = {}): Promise<ApiResult<T>> {
+  const method = options.method ?? "GET";
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
+
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method,
+      headers,
+      credentials: "same-origin",
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+  } catch {
+    throw new ApiError("Cannot reach the server. Check that the backend is running.", 0);
+  }
+
+  let json: {
+    data?: T;
+    meta?: { total?: number };
+    message?: string;
+    error?: { message?: string; details?: { fields?: Record<string, string> } };
+  } = {};
+  try {
+    json = await response.json();
+  } catch {
+    // Non-JSON body (e.g. proxy error page).
+  }
+
+  if (!response.ok) {
+    if (response.status === 401 && !options.quiet && typeof window !== "undefined") {
+      window.location.href = "/login";
+    }
+    throw new ApiError(
+      json.error?.message ?? `Request failed (${response.status}).`,
+      response.status,
+      json.error?.details?.fields ?? {}
+    );
+  }
+  return { data: json.data as T, meta: json.meta, message: json.message };
+}

@@ -4,6 +4,8 @@ import logging
 
 from flask import Flask
 
+from app import security
+from app.cli import register_cli, register_demo_cli
 from app.config import get_config
 from app.errors import register_error_handlers
 from app.extensions import cors, db, migrate
@@ -35,8 +37,11 @@ def create_app(config_name: str | None = None) -> Flask:
     # from a browser. Normal traffic arrives same-origin via the Next.js rewrite.
     cors.init_app(app, resources={r"/api/*": {"origins": [app.config["FRONTEND_ORIGIN"]]}})
 
+    security.init_security(app)
     register_error_handlers(app)
     register_blueprints(app)
+    register_cli(app)
+    register_demo_cli(app)
 
     app.logger.info("HostelNet API started (environment: %s)", app.config["APP_ENV"])
     return app

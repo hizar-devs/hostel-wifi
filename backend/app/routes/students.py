@@ -1,7 +1,11 @@
 """/api/v1/students — student records."""
 
 from flask import Blueprint, request
+from werkzeug.security import generate_password_hash
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
+
+from app.errors import ApiError
 
 from app.extensions import db
 from app.models import Room, Student
@@ -9,6 +13,7 @@ from app.models.base import STUDENT_WIFI_STATUSES
 from app.serializers import student_json
 from app.services import audit
 from app.services.common import commit_or_conflict, not_found
+from app.services.allocations import move_student
 from app.services.linked import ensure_room_has_space, refresh_room_status, sync_account_from_student
 from app.utils.responses import ok
 from app.utils.validation import (
@@ -110,6 +115,7 @@ def create_student():
     db.session.add(student)
     db.session.flush()
     refresh_room_status(room)
+    move_student(student, room)
     audit.record("create", "student", student.student_code,
                  {"room": room.room_number, "wifiStatus": student.wifi_status})
     commit_or_conflict("A student with this ID or email already exists.")
@@ -142,6 +148,7 @@ def update_student(code: str):
 
     db.session.flush()
     if "room" in changes:
+        move_student(student, student.room)
         refresh_room_status(old_room)
         refresh_room_status(student.room)
     audit.record("update", "student", student.student_code, changes)
@@ -156,8 +163,26 @@ def delete_student(code: str):
     had_wifi = student.wifi_account is not None
     name, student_code = student.full_name, student.student_code
     db.session.delete(student)  # The Wi-Fi account is deleted with the student.
-    db.session.flush()
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        raise ApiError("This student has fee records and cannot be deleted. "
+                       "Mark the account inactive instead.", 409) from None
     refresh_room_status(room)
     audit.record("delete", "student", student_code, {"deletedWifiAccount": had_wifi})
-    commit_or_conflict()
+    commit_or_conflict("This student has fee records and cannot be deleted. Mark the account inactive instead.")
     return ok({"id": student_code}, message=f"Removed {name} ({student_code}).")
+
+
+@bp.put("/<code>/password")
+def set_student_password(code: str):
+    """Administrator sets (or resets) a student's portal password."""
+    student = _get_student(code)
+    payload = Payload(get_json_object())
+    password = payload.string("password", "Password", min_len=10, max_len=128)
+    payload.raise_if_errors()
+    student.password_hash = generate_password_hash(password)
+    audit.record("set_password", "student", student.student_code)
+    commit_or_conflict()
+    return ok({"id": student.student_code}, message=f"Portal password set for {student.full_name}.")

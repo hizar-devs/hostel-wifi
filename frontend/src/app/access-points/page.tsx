@@ -1,21 +1,13 @@
 import type { Metadata } from "next";
-import { AppShell } from "@/components/AppShell";
-import { AccessPointsManagement } from "@/components/access-points/AccessPointsManagement";
+import { Shell } from "@/components/ui/Shell";
+import { AccessPointsPage } from "@/components/pages/crud-pages";
 
-export const metadata: Metadata = {
-  title: "Access Point Management | HostelNet",
-  description:
-    "Manage demonstration wireless access points, floor coverage, and simulated connected client counts.",
-};
+export const metadata: Metadata = { title: "Access points | HostelNet" };
 
-export default function AccessPointsPage() {
+export default function Page() {
   return (
-    <AppShell
-      activeId="access-points"
-      title="Access Point Management"
-      subtitle="Inspect wireless access point inventory, floor placement, and simulated load."
-    >
-      <AccessPointsManagement />
-    </AppShell>
+    <Shell role="staff-side" title="Access points">
+      <AccessPointsPage />
+    </Shell>
   );
 }

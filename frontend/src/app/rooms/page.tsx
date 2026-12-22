@@ -1,21 +1,13 @@
 import type { Metadata } from "next";
-import { AppShell } from "@/components/AppShell";
-import { RoomsManagement } from "@/components/rooms/RoomsManagement";
+import { Shell } from "@/components/ui/Shell";
+import { RoomsPage } from "@/components/pages/crud-pages";
 
-export const metadata: Metadata = {
-  title: "Rooms Management | HostelNet",
-  description:
-    "Manage hostel rooms, floor allocations, bed capacities, and assigned students.",
-};
+export const metadata: Metadata = { title: "Rooms | HostelNet" };
 
-export default function RoomsPage() {
+export default function Page() {
   return (
-    <AppShell
-      activeId="rooms"
-      title="Rooms Management"
-      subtitle="Manage hostel room capacities, availability, and student assignments."
-    >
-      <RoomsManagement />
-    </AppShell>
+    <Shell role="staff-side" title="Rooms">
+      <RoomsPage />
+    </Shell>
   );
 }

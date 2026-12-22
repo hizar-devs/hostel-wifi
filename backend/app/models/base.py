@@ -14,6 +14,13 @@ ADMIN_ROLES = ("admin", "staff")
 NOTIFICATION_SEVERITIES = ("info", "warning", "critical")
 AUDIT_ACTOR_TYPES = ("admin", "student", "system")
 USAGE_SOURCES = ("simulated", "mikrotik")
+COMPLAINT_CATEGORIES = ("Maintenance", "Electrical", "Plumbing", "Internet", "Cleanliness", "Security", "Other")
+COMPLAINT_PRIORITIES = ("Low", "Medium", "High", "Urgent")
+COMPLAINT_STATUSES = ("Open", "In Progress", "Resolved", "Closed")
+COMPLAINT_EVENT_TYPES = ("created", "status_changed", "priority_changed", "assigned", "comment")
+PAYMENT_STATUSES = ("Pending", "Partial", "Paid", "Overdue")
+# Payment methods are labels only. Card numbers are never stored anywhere.
+PAYMENT_METHODS = ("Cash", "Bank Transfer", "Online", "Other")
 
 
 def utcnow() -> datetime:

@@ -7,6 +7,7 @@ Never put real secrets in this file.
 import logging
 import os
 import secrets
+from datetime import timedelta
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +77,8 @@ class BaseConfig:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = False
+    SESSION_COOKIE_NAME = "hostelnet_session"
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
 
     # Reject request bodies larger than 1 MB.
     MAX_CONTENT_LENGTH = 1 * 1024 * 1024

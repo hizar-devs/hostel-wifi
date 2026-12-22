@@ -11,6 +11,7 @@ For PATCH (partial=True) a missing field returns MISSING and is not an error.
 import ipaddress
 import re
 from datetime import date
+from decimal import Decimal, InvalidOperation
 
 from flask import request
 
@@ -121,6 +122,27 @@ class Payload:
         except ValueError:
             self.errors[field] = f"{label} is not a real calendar date."
             return MISSING
+
+    def money(self, field: str, label: str, *, required: bool = True, max_value: int = 1_000_000):
+        """A positive amount with at most 2 decimals, returned as Decimal."""
+        value = self._raw(field, label, required)
+        if value is MISSING:
+            return MISSING
+        if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+            self.errors[field] = f"{label} must be a number."
+            return MISSING
+        try:
+            amount = Decimal(str(value).strip())
+        except InvalidOperation:
+            self.errors[field] = f"{label} must be a number."
+            return MISSING
+        if not amount.is_finite() or amount != amount.quantize(Decimal("0.01")):
+            self.errors[field] = f"{label} can have at most 2 decimal places."
+            return MISSING
+        if amount <= 0 or amount > max_value:
+            self.errors[field] = f"{label} must be greater than 0 and at most {max_value}."
+            return MISSING
+        return amount
 
     def boolean(self, field: str, label: str, *, required: bool = True):
         value = self._raw(field, label, required)

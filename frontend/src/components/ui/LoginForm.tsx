@@ -1,0 +1,60 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ErrorBox } from "@/components/ui/kit";
+import { ApiError } from "@/lib/api";
+import { homeFor, useAuth } from "@/lib/auth";
+
+export function LoginForm() {
+  const { user, loading, signIn } = useAuth();
+  const router = useRouter();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!loading && user) router.replace(homeFor(user.role));
+  }, [loading, user, router]);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const signedIn = await signIn(username.trim(), password);
+      router.replace(homeFor(signedIn.role));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not sign in.");
+      setPassword("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const input = "w-full rounded-lg border border-slate-700 bg-[#060d1b] px-3 py-2.5 text-sm text-slate-100 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
+  return (
+    <main className="flex min-h-dvh items-center justify-center bg-[#060d1b] p-4">
+      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0b1528] p-8 shadow-2xl">
+        <h1 className="text-2xl font-semibold text-white">HostelNet</h1>
+        <p className="mt-1 text-sm text-slate-400">Sign in to manage or view your hostel account.</p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          {error && <ErrorBox message={error} />}
+          <div>
+            <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-slate-200">Username, student ID or email</label>
+            <input id="username" className={input} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required autoFocus />
+          </div>
+          <div>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-200">Password</label>
+            <input id="password" type="password" className={input} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          </div>
+          <button type="submit" disabled={busy} className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:bg-blue-900">
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        <p className="mt-5 text-xs text-slate-500">Forgot your password? Ask the hostel office to reset it.</p>
+      </div>
+    </main>
+  );
+}

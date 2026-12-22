@@ -1,16 +1,13 @@
-import { Suspense } from "react";
-import { DashboardShell } from "@/components/DashboardShell";
+import type { Metadata } from "next";
+import { Shell } from "@/components/ui/Shell";
+import { AdminDashboard } from "@/components/pages/AdminDashboard";
 
-export default function HomePage() {
+export const metadata: Metadata = { title: "Dashboard | HostelNet" };
+
+export default function Page() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-dvh bg-[#060d1b] p-8 text-sm text-slate-400">
-          Loading HostelNet dashboard...
-        </div>
-      }
-    >
-      <DashboardShell />
-    </Suspense>
+    <Shell role="staff-side" title="Dashboard">
+      <AdminDashboard />
+    </Shell>
   );
 }
