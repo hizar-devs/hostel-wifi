@@ -79,6 +79,7 @@ export function Shell({ role, title, children }: { role: "staff-side" | "student
         <Link
           key={item.href}
           href={item.href}
+          prefetch={false}
           onClick={() => setMenuOpen(false)}
           aria-current={isActive(item.href) ? "page" : undefined}
           className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${

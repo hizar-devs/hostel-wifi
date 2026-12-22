@@ -4,6 +4,10 @@ A full-stack web application that lets a hostel office manage **students, rooms,
 complaints, monthly fees and announcements** from one dashboard — and gives each student a
 private portal for their own room, fees and complaints.
 
+**Live demo:** https://hizar-devs.github.io/hostel-wifi/ — runs entirely in your browser with sample data
+(pick *Administrator*, *Warden* or *Student* on the login page). Nothing you enter is sent to a server; use
+"Reset demo data" in the banner to start over. The real application runs on Flask + PostgreSQL, as described below.
+
 > Personal project built to practise full-stack development, API security and testing.
 > It is not deployed for a real hostel, and it does **not** control a real router (see
 > [Limits](#limits-stated-honestly)).
@@ -90,6 +94,12 @@ npm run dev                                             # http://localhost:3000
 Want to look around with sample data? On an **empty** development database run
 `flask seed-demo --yes` (fake data; refuses to run in production or on a database that already has
 students). Then sign in as `demo-admin` or student `HN-2026-001`, password `demo-password-2026`.
+
+## About the live demo
+
+GitHub Pages can only host static files, so the demo build (`NEXT_PUBLIC_DEMO=1`) swaps the HTTP client for a small
+in-browser backend (`frontend/src/lib/demo/server.ts`) that answers the same `/api/v1` calls with sample data kept in
+`localStorage`. The real app does not include or use that code path.
 
 ## Tests
 

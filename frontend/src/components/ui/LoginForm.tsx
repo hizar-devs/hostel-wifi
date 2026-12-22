@@ -63,6 +63,18 @@ export function LoginForm() {
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
+        {process.env.NEXT_PUBLIC_DEMO === "1" && (
+          <div className="mt-5 rounded-lg border border-slate-700 bg-[#060d1b] p-3">
+            <p className="mb-2 text-xs font-medium text-slate-300">Try the demo — pick a role:</p>
+            <div className="flex flex-wrap gap-2">
+              {([["Administrator", "demo-admin", "staff"], ["Warden", "demo-warden", "staff"], ["Student", "HN-2026-001", "student"]] as const).map(([label, user, tab]) => (
+                <button key={label} type="button" onClick={() => { setAudience(tab); setUsername(user); setPassword("demo-password-2026"); setError(null); }}
+                  className="rounded-md border border-slate-600 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800">{label}</button>
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] text-slate-500">Password for all demo accounts: demo-password-2026</p>
+          </div>
+        )}
         <p className="mt-5 text-xs text-slate-500">{audience === "student" ? "Forgot your password? Ask the hostel office to reset it." : "Forgot your password? Ask a hostel administrator to reset it."}</p>
       </div>
     </main>

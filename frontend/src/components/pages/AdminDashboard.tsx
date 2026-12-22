@@ -33,7 +33,7 @@ function Stat({ label, value, hint, href }: { label: string; value: string | num
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
+  return href ? <Link href={href} prefetch={false}>{body}</Link> : body;
 }
 
 function Bars({ items, label }: { items: { name: string; value: number; color: string }[]; label: string }) {

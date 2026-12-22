@@ -1,16 +1,9 @@
 // Browser-side API client. All calls go to /api/v1/* on the same origin (proxied to Flask),
 // so the session cookie is HttpOnly and never readable from JavaScript.
 
-export class ApiError extends Error {
-  status: number;
-  fields: Record<string, string>;
+import { ApiError } from "@/lib/apiError";
 
-  constructor(message: string, status: number, fields: Record<string, string> = {}) {
-    super(message);
-    this.status = status;
-    this.fields = fields;
-  }
-}
+export { ApiError };
 
 export interface ApiResult<T> {
   data: T;
@@ -33,6 +26,11 @@ interface Options {
 
 export async function api<T = unknown>(path: string, options: Options = {}): Promise<ApiResult<T>> {
   const method = options.method ?? "GET";
+  if (process.env.NEXT_PUBLIC_DEMO === "1") {
+    // Browser-only demo build: no server exists, so a built-in sample-data backend answers.
+    const { demoRequest } = await import("@/lib/demo/server");
+    return (await demoRequest(method, path, options.body)) as ApiResult<T>;
+  }
   const headers: Record<string, string> = { Accept: "application/json" };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;

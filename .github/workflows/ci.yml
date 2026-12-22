@@ -37,3 +37,8 @@ jobs:
       # The build generates Next.js route types, so it must run before the type check.
       - run: npm run build
       - run: npx tsc --noEmit
+      # The browser-only demo (GitHub Pages) must keep building too.
+      - run: npx next build
+        env:
+          NEXT_PUBLIC_DEMO: "1"
+          DEMO_BASE_PATH: /hostel-wifi
