@@ -211,3 +211,50 @@ export function AnnouncementsPage() {
     />
   );
 }
+
+export function WardensPage() {
+  return (
+    <CrudPage<Row>
+      config={{
+        title: "Wardens & admins",
+        subtitle: "Create sign-in accounts for wardens (staff) and administrators. Accounts are deactivated, never deleted, so the audit trail stays intact.",
+        singular: "Account",
+        endpoint: "/admins",
+        idOf: (r) => s(r.id),
+        canDelete: false,
+        noSearch: true,
+        statusOptions: undefined,
+        columns: [
+          { header: "Username", render: (r) => <span className="font-mono text-xs">{s(r.id)}</span> },
+          { header: "Name", render: (r) => <div><p className="font-medium text-white">{s(r.fullName)}</p><p className="text-xs text-slate-400">{s(r.email) || "No email"}</p></div> },
+          { header: "Role", render: (r) => <Badge value={r.role === "admin" ? "Administrator" : "Warden"} tone={r.role === "admin" ? "blue" : "slate"} /> },
+          { header: "Status", render: (r) => <Badge value={r.isActive ? "Active" : "Inactive"} /> },
+          { header: "Last sign-in", render: (r) => (r.lastLoginAt ? new Date(s(r.lastLoginAt)).toLocaleString() : "Never") },
+        ],
+        fields: [
+          { name: "id", label: "Username", required: true, createOnly: true, hint: "Lowercase letters, numbers, . _ -" },
+          { name: "fullName", label: "Full name", required: true },
+          { name: "email", label: "Email address", type: "email" },
+          { name: "role", label: "Role", type: "select", options: ["staff", "admin"], required: true, hint: "staff = warden (no access to accounts, settings or audit log); admin = full access." },
+          { name: "password", label: "Password", type: "password", required: true, hint: "At least 10 characters. Share it privately." },
+        ],
+        extraActions: (row, reload, notify) => (
+          <Button
+            variant="ghost"
+            onClick={async () => {
+              try {
+                await api(`/admins/${encodeURIComponent(s(row.id))}`, { method: "PATCH", body: { isActive: !row.isActive } });
+                notify(row.isActive ? `${s(row.id)} deactivated.` : `${s(row.id)} reactivated.`);
+                reload();
+              } catch (err) {
+                notify(err instanceof ApiError ? err.message : "Could not update the account.");
+              }
+            }}
+          >
+            {row.isActive ? "Deactivate" : "Reactivate"}
+          </Button>
+        ),
+      }}
+    />
+  );
+}

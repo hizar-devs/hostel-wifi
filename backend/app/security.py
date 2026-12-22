@@ -21,7 +21,7 @@ from app.errors import ApiError
 PUBLIC_ENDPOINTS = {"api_v1.health.health_v1", "api_v1.auth.login", "api_v1.auth.session_status"}
 # Endpoints that are exempt from the CSRF header because there is no session yet.
 CSRF_EXEMPT = {"api_v1.auth.login"}
-ADMIN_ONLY_BLUEPRINTS = {"api_v1.settings", "api_v1.audit_logs"}
+ADMIN_ONLY_BLUEPRINTS = {"api_v1.settings", "api_v1.audit_logs", "api_v1.admins"}
 STUDENT_BLUEPRINT = "api_v1.portal"
 ANY_SIGNED_IN_BLUEPRINTS = {"api_v1.auth"}
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}

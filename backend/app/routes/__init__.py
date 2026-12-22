@@ -9,6 +9,7 @@ from app import security
 
 from app.routes import (
     access_points,
+    admins,
     announcements,
     auth,
     complaints,
@@ -30,6 +31,7 @@ def register_blueprints(app: Flask) -> None:
     for blueprint in (
         health.v1_bp,
         auth.bp,
+        admins.bp,
         portal.bp,
         complaints.bp,
         payments.bp,

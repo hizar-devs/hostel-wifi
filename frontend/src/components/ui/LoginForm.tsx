@@ -13,6 +13,7 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [audience, setAudience] = useState<"student" | "staff">("staff");
 
   useEffect(() => {
     if (!loading && user) router.replace(homeFor(user.role));
@@ -39,10 +40,19 @@ export function LoginForm() {
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0b1528] p-8 shadow-2xl">
         <h1 className="text-2xl font-semibold text-white">HostelNet</h1>
         <p className="mt-1 text-sm text-slate-400">Sign in to manage or view your hostel account.</p>
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <div role="tablist" aria-label="Sign in as" className="mt-6 grid grid-cols-2 gap-1 rounded-lg border border-slate-700 bg-[#060d1b] p-1">
+          {([["staff", "Warden / Admin"], ["student", "Student"]] as const).map(([value, label]) => (
+            <button key={value} type="button" role="tab" aria-selected={audience === value}
+              onClick={() => { setAudience(value); setError(null); setUsername(""); setPassword(""); }}
+              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${audience === value ? "bg-blue-600 text-white" : "text-slate-300 hover:bg-slate-800"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <form onSubmit={submit} className="mt-5 space-y-4">
           {error && <ErrorBox message={error} />}
           <div>
-            <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-slate-200">Username, student ID or email</label>
+            <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-slate-200">{audience === "student" ? "Student ID or email" : "Username"}</label>
             <input id="username" className={input} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required autoFocus />
           </div>
           <div>
@@ -53,7 +63,7 @@ export function LoginForm() {
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
-        <p className="mt-5 text-xs text-slate-500">Forgot your password? Ask the hostel office to reset it.</p>
+        <p className="mt-5 text-xs text-slate-500">{audience === "student" ? "Forgot your password? Ask the hostel office to reset it." : "Forgot your password? Ask a hostel administrator to reset it."}</p>
       </div>
     </main>
   );

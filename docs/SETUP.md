@@ -23,12 +23,15 @@ Open http://localhost:3000 and sign in.
 ## Who can do what
 | Role | Access |
 |---|---|
-| admin | everything, including settings and the audit log |
-| staff | everything except settings and the audit log |
+| admin (administrator) | everything, including wardens & admins, settings and the audit log |
+| staff (warden) | students, rooms, Wi-Fi, complaints, fees, announcements; not accounts, settings or audit log |
 | student | only `/portal` and their own data (`/api/v1/me/*`) |
 
 Students sign in with their Student ID or email and a password the administrator sets
 (Students page → "Portal login"). They can change it after signing in.
+
+Administrators add wardens on the **Wardens & admins** page (deactivate instead of delete; the last
+active administrator cannot be locked out). The first administrator is created with `flask create-admin`.
 
 ## Security measures implemented
 - Passwords hashed (Werkzeug scrypt); never returned by the API or written to the audit log.

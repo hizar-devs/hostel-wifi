@@ -10,6 +10,7 @@ import { useApi } from "@/lib/useApi";
 interface NavItem {
   href: string;
   label: string;
+  adminOnly?: boolean;
 }
 
 const ADMIN_NAV: NavItem[] = [
@@ -22,6 +23,9 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/payments", label: "Fees & payments" },
   { href: "/announcements", label: "Announcements" },
   { href: "/notifications", label: "Notifications" },
+  { href: "/wardens", label: "Wardens & admins", adminOnly: true },
+  { href: "/audit-log", label: "Audit log", adminOnly: true },
+  { href: "/account", label: "My account" },
 ];
 
 const STUDENT_NAV: NavItem[] = [
@@ -29,6 +33,7 @@ const STUDENT_NAV: NavItem[] = [
   { href: "/portal/complaints", label: "My complaints" },
   { href: "/portal/payments", label: "My fees" },
   { href: "/portal/notifications", label: "Notices" },
+  { href: "/portal/account", label: "My account" },
 ];
 
 function UnreadBadge({ path, href }: { path: string; href: string }) {
@@ -64,7 +69,7 @@ export function Shell({ role, title, children }: { role: "staff-side" | "student
     );
   }
 
-  const nav = role === "student" ? STUDENT_NAV : ADMIN_NAV;
+  const nav = role === "student" ? STUDENT_NAV : ADMIN_NAV.filter((item) => !item.adminOnly || user.role === "admin");
   const isActive = (href: string) => (href === "/" || href === "/portal" ? pathname === href : pathname.startsWith(href));
 
   const links = (
@@ -113,7 +118,7 @@ export function Shell({ role, title, children }: { role: "staff-side" | "student
             <UnreadBadge path={role === "student" ? "/me/notifications" : "/notifications?unread=1"} href={role === "student" ? "/portal/notifications" : "/notifications"} />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-medium text-white">{user.name}</p>
-              <p className="text-xs capitalize text-slate-400">{user.role}</p>
+              <p className="text-xs text-slate-400">{user.role === "staff" ? "Warden" : user.role === "admin" ? "Administrator" : "Student"}</p>
             </div>
             <Button
               variant="secondary"

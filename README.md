@@ -22,6 +22,7 @@ private portal for their own room, fees and complaints.
 | Complaints | Priority, status, assignee, comments, complete history; the student is notified on every update | Submit complaints, follow the history, reply |
 | Fees | Generate monthly fees, record payments (method + receipt number only — **no card data**), overdue detection, reminders | See own fees and balance |
 | Announcements | Publish / hide notices; every student is notified | Read notices |
+| Accounts | Administrators create and deactivate warden/admin accounts and reset passwords; everyone can change their own password | Change own password |
 | Audit log | Who signed in, changed or paid what (admins only) | — |
 
 ## Architecture
@@ -79,7 +80,7 @@ students). Then sign in as `demo-admin` or student `HN-2026-001`, password `demo
 ## Tests
 
 ```bash
-cd backend && python -m pytest -q      # 109 tests: auth, roles, CSRF, lockout, workflows, DB constraints
+cd backend && python -m pytest -q      # 113 tests: auth, roles, CSRF, lockout, workflows, DB constraints
 cd frontend && npx tsc --noEmit && npm run build
 ```
 

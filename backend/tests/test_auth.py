@@ -137,3 +137,41 @@ def test_audit_log_records_actor_but_no_secrets(client, db):
     entry = db.session.query(AuditLog).filter_by(action="create", entity_type="room").one()
     assert entry.actor_type == "admin" and entry.actor_id is not None
     assert ADMIN_PASSWORD not in str(db.session.query(AuditLog).all()[0].details)
+
+
+# --- Warden / administrator management ---------------------------------------
+
+def test_admin_creates_a_warden_who_can_sign_in_but_not_manage_accounts(app, client):
+    created = client.post(f"{API}/admins", json={"id": "warden1", "fullName": "Hostel Warden", "role": "staff",
+                                                 "password": "warden-password-1"})
+    assert created.status_code == 201 and created.get_json()["data"]["role"] == "staff"
+    assert "password" not in created.get_data(as_text=True).lower()
+    warden = make_client(app)
+    assert sign_in(warden, "warden1", "warden-password-1").status_code == 200
+    assert warden.get(f"{API}/students").status_code == 200
+    assert warden.get(f"{API}/admins").status_code == 403
+    assert warden.post(f"{API}/admins", json={}).status_code == 403
+
+
+def test_account_validation_and_duplicates(client):
+    bad = client.post(f"{API}/admins", json={"id": "A", "fullName": "x", "role": "root", "password": "short"})
+    assert bad.status_code == 422
+    assert set(bad.get_json()["error"]["details"]["fields"]) == {"id", "fullName", "role", "password"}
+    body = {"id": "warden2", "fullName": "Second Warden", "role": "staff", "password": "warden-password-2"}
+    assert client.post(f"{API}/admins", json=body).status_code == 201
+    assert client.post(f"{API}/admins", json=body).status_code == 422
+
+
+def test_deactivated_warden_cannot_sign_in_and_password_reset_works(app, client):
+    client.post(f"{API}/admins", json={"id": "warden3", "fullName": "Third Warden", "role": "staff",
+                                       "password": "warden-password-3"})
+    assert client.patch(f"{API}/admins/warden3", json={"password": "brand-new-password-3"}).status_code == 200
+    assert sign_in(make_client(app), "warden3", "warden-password-3").status_code == 401
+    assert sign_in(make_client(app), "warden3", "brand-new-password-3").status_code == 200
+    client.patch(f"{API}/admins/warden3", json={"isActive": False})
+    assert sign_in(make_client(app), "warden3", "brand-new-password-3").status_code == 401
+
+
+def test_cannot_lock_out_the_last_administrator(client):
+    assert client.patch(f"{API}/admins/admin", json={"isActive": False}).status_code == 409
+    assert client.patch(f"{API}/admins/admin", json={"role": "staff"}).status_code == 409
